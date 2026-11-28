@@ -1,0 +1,19 @@
+1.Create a e-commerce folder
+2.traverse to e-commerce and give below command to create project
+	cmd>uv init MSRS_Kafe
+3.Initialize the uv Python project
+	uv init --python 3.12
+4. Install MCP SDK + MCP CLI
+	uv add "mcp[cli]>=2"
+5.Optional - useful if you plan to use notebooks/Jupyter
+	uv add --dev ipykernel
+	
+note : 
+	The menu card => Resource Kafe://menu
+	Today’s special => Resource Kafe://specials/today
+	Rules of delivery (policies) => Resource Kafe://policies
+	your bill/reciept => Resource Template Kafe://order/{order_id}
+	Order something => Tool (place_order)
+	apply discount coupon => Tool (apply_coupon)
+	Where is my food => Tool (track_order)
+	

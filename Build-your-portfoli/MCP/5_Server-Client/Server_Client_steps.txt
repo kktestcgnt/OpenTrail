@@ -1,0 +1,72 @@
+1.Create a server_client folder
+2.traverse to server_client and give below command to create project
+	cmd>uv init  self_Serve_client_server
+3.Initialize the uv Python project
+	cmd>uv init --python 3.15
+4.Install MCP SDK + MCP CLI
+	cmd>uv add "mcp[cli]>=2"
+5.Below command is used to enable the mcp inspector avaliable for testing
+	cmd>uv add --dev ipykernel
+6.create the python two files Server.py and client.py add below code
+
+7.server.py
+from mcp.server import MCPServer
+
+krish=MCPServer("Self_serve_Client_Server",instructions="This server file is designed to test client other than Claude/Chatgpt")
+
+@krish.tool()
+def summation(x:int,y:int)->int:
+	return x+y
+
+@krish.tool()
+def substraction(x:int,y:int)->int:
+	return x-y
+	
+@krish.tool()
+def multiplication(x:int,y:int)->int:
+	return x*y
+	
+@krish.tool()
+def division(x:int,y:int)->int:
+	return x//y
+	
+if __name__=="__main__":
+	krish.run("stdio")
+	
+8.client.py
+from mcp import Client
+import asyncio
+from typing import Any
+
+tools_dict: dict[str, Any] = {}
+async def main() -> None:
+    async with Client("http://localhost:8000/mcp") as client:
+        result = await client.list_tools()
+
+        for tool in result.tools:
+            tools_dict[tool.name] = tool.input_schema
+
+        while True:
+            print("Tools available")
+            for name in tools_dict:
+                print(f"name: {name}")
+            choice = input("Enter the tool name: ")
+            if choice in tools_dict:
+                a = int(input('enter the value of X: '))
+                b = int(input('enter the value of Y: '))
+                tool_call_result = await client.call_tool(choice, {'x': a, 'y': b})
+                print(tool_call_result)
+                print(f"result = {tool_call_result.structured_content['result']}")
+
+            choice = input("Enter q to quit anything else to continue: ")
+            if choice.strip().lower() == 'q':
+                break
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+
+	
+9.cmd>uv run server.py in one terminal
+10.cmd>uv run client.py in other terminal
+

@@ -1,0 +1,272 @@
+        git
+        ____
+…or create a new repository on the command line
+echo "# pyleafs" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/kktestcgnt/pyleafs.git
+git push -u origin main
+…or push an existing repository from the command line
+git remote add origin https://github.com/kktestcgnt/pyleafs.git
+git branch -M main
+git push -u origin main
+
+*********************************************************************
+                                    iRobot
+
+create branch
+checkout to branch
+make the manipulation to code in branch
+git add .
+git commit -m ""
+git push origin branch
+In bit buck after completing all the changes ,click on merge request
+after getting two approvals,click on build
+
+********************************************************************
+
+(.venv) PS D:\mkc\pyleafs> pip freeze > Requirments.txt
+
+********************************************************************
+                        codespace/jenkins/python
+
+->Click on Create a new code space in git repo
+->Select a repository
+        eg:pyleafs
+        Breanc : main
+        Region : southeast asia
+        machine type :2 core
+-> click on create
+-> cmd > docker ps
+-> cmd > docker start jenkins
+        will get no jenkins found
+-> cmd >docker run -d   --name jenkins   -p 8080:8080   -p 50000:50000   -v jenkins_home:/var/jenkins_home   jenkins/jenkins:lts
+-> after completion of installation will get a popup ,open jenkins on browser click on it
+->docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+    eg: 9826de431c4a4484b694805b63ddd1e5
+-> in opend jenkins application in browser, fill the above password.
+-> Click on install suggestion plugins option 
+-> After completion of installation, will open the first admin creation page
+username : Krishnachaya
+pwd : Krishnachaya@1712
+email : kc103231@gmail.com or k.k.test.cgnt@gmail.com
+->will generate the jenkins url
+jenkins link :
+  k.k.test.cgnt :: https://laughing-xylophone-7q7gpqpvrx5cxxw9-8080.app.github.dev/
+  kc103231 :: https://jubilant-broccoli-q6jx546574x2x76p-8080.app.github.dev/
+  
+->first need to create the jenkins_home folder in root repository(pyleafs)
+cmd> docker run -d   --name jenkins   -p 8080:8080   -p 50000:50000   -v jenkins_home:/var/jenkins_home   jenkins/jenkins:lts
+cmd>docker exec -it -u root jenkins bash
+cmd>apt update
+cmd>apt install -y python3 python3-pip
+cmd>python3 --version
+
+->create the Jenkinsfile
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/kktestcgnt/pyleafs.git'
+            }
+        }
+
+        stage('Run Python File') {
+            steps {
+                sh '''
+                echo "Checking Python version"
+                python3 --version
+
+                echo "Running sample.py"
+                python3 Jenkins_python.py
+                '''
+            }
+        }
+    }
+}
+
+->create Jenkins_python.py File
+print("This file is in pyleaf rep of github of kktestcgnt/pyleafs")
+
+->docker start jenkins
+        ->click new item
+        ->give name to jenkins job(run-sample-file)
+        ->click on pipeline
+        ->In definition click below one
+                pipeline script from SCM
+        ->In SCM select below one
+                git
+        ->Click Repositorys
+                In repository url fill with below
+                        eg : https://github.com/kktestcgnt/pyleafs.git
+
+        ->In Branch specifier fill with below
+                    */main
+
+        ->click ok to create a pipeline
+        ->click on job created and then click on build now
+
+********************************************************************
+I am having two windows base os systems(System-1 and System-2). In System-1 i am having python file in D drive that needs to be executed. 
+In System-2 i want to install jenkins, i need step by step how to install in System-2 After installing the jenkins in System-2 ,
+create a jenkins pipline that runs the python file which is there in System-1. need the steps how to acheive this through jenkins node.
+********************************************************************
+STEP-1
+System-2 (Windows)
+→ Jenkins Controller (UI + Pipeline)
+
+System-1 (Windows)
+→ Jenkins Agent
+→ Has Python installed
+→ Has your Python file in D:\scripts\test.py
+
+On both System-1 & System-2:
+
+Download Java 17 (LTS)
+https://adoptium.net
+
+Install → next → next.
+
+Verify:
+edit environtment variables : JAVA_HOME = C:\Program Files\Java\jdk-21\bin\java.exe
+cmd> java -version
+
+
+STEP 2: Install Jenkins on System-2 (Controller)
+1. Download Jenkins (Windows)
+
+https://www.jenkins.io/download/
+
+Choose:
+
+Windows Installer (.msi)
+
+2. Install Jenkins
+
+Run .msi
+
+Default port: 8080
+
+Service account: Local System (recommended)
+
+Finish install
+
+3. Unlock Jenkins
+
+Open browser:
+
+http://localhost:8080
+
+
+Password location:
+
+C:\Program Files\Jenkins\secrets\initialAdminPassword
+
+
+Paste password → Install Suggested Plugins
+
+4. Create admin user
+
+Done 🎉 Jenkins is up.
+
+STEP 3: Create Jenkins Agent (Node) on System-2
+1. Go to Jenkins Dashboard →
+
+Manage Jenkins → Nodes → New Node
+
+2. Node configuration
+Field	Value
+Node name	windows-agent-1
+Type	Permanent Agent
+3. Node details
+Setting	Value
+Remote root directory	C:\jenkins_agent
+Labels	win-agent
+Usage	Only build jobs with label expressions
+Launch method	Launch agent by connecting it to the controller
+Availability	Keep this agent online
+
+Save.
+
+note: 
+for agent download in system-1 use below steps 
+cmd>mkdir C:\jenkins_agent
+cmd>cd jenkins_agent
+cmd>curl.exe -sO http://localhost:8080/jnlpJars/agent.jar
+                        or
+browser> http://localhost:8080/jnlpJars/agent.jar
+cmd>java -jar agent.jar -url http://localhost:8080/ -secret 567b0f5712882f8a6c9f37325f952a7a0f83b99f9e42b04b2b0d40b9 -name "windows-agent-1" -webSocket -workDir "C:\jenkins_agent"
+response:
+INFO: Connecting to http://192.168.1.20:8080/
+INFO: Handshaking
+INFO: Connected
+
+if not connected : check below ones
+In this file C:\Program Files\Jenkins\jenkins.xml 
+for this line in jenkins.xml 
+<arguments>-Xrs -Xmx256m -Dhudson.lifecycle=hudson.lifecycle.WindowsServiceLifecycle -jar "C:\Program Files\Jenkins\jenkins.war" --httpPort=8080 --webroot="%ProgramData%\Jenkins\war"</arguments>
+{httpListenAddress=0.0.0.0 is not there in above line after adding it looks like}
+<arguments>-Xrs -Xmx256m -Dhudson.lifecycle=hudson.lifecycle.WindowsServiceLifecycle -jar "C:\Program Files\Jenkins\jenkins.war" --httpListenAddress=0.0.0.0 --httpPort=8080 --webroot="%ProgramData%\Jenkins\war"</arguments>
+
+note:
+Open firewall (don’t skip)
+
+On System-2:
+
+Windows Defender Firewall
+
+Advanced settings
+
+Inbound Rules → New Rule
+
+Port → TCP → 8080 → Allow
+
+✅ Step-6.1: Create a new Pipeline job
+
+On System-2 Jenkins UI:
+
+Open browser → http://localhost:8080
+
+Click New Item
+
+Enter name:
+
+run-python-from-system1
+
+
+Select Pipeline
+
+Click OK
+
+groovy file:
+pipeline {
+    agent {
+        label 'windows-agent-1'
+    }
+
+    stages {
+        stage('Check Java & Python') {
+            steps {
+                bat '''
+                java -version
+                python --version
+                '''
+            }
+        }
+
+        stage('Run Python File on System-1') {
+            steps {
+                bat '''
+                python D:\Preparations\Jenkins_remote_python_execution\one.py
+                '''
+            }
+        }
+    }
+}
+
+

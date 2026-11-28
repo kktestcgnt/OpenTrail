@@ -1,0 +1,4 @@
+claude config file path :
+		C:\Users\hp\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc
+the path to edit the config file from claude desktop:
+		name -> settings -> Desktop app -> Extensions (Manage) -> Local MCP servers (Edit config)

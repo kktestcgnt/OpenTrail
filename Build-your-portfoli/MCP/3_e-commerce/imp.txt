@@ -1,0 +1,7 @@
+The menu card => Resource cafe://menu
+Today’s special => Resource cafe://specials/today
+Rules of delivery (policies) => Resource cafe://policies
+your bill/reciept => Resource Template cafe://order/{order_id}
+Order something => Tool (place_order)
+apply discount coupon => Tool (apply_coupon)
+Where is my food => Tool (track_order)

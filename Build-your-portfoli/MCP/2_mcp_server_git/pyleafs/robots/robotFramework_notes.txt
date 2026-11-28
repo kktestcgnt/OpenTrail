@@ -1,0 +1,79 @@
+Notes:
+1. In PyCharm need to install intli bot
+2. pip install robotframework
+3.pip install robotframework-seleniumlibrary
+
+Sites:
+ 1.https://rahulshettyacademy.com/loginpagePractise/
+ 2.https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
+___________________________________________________
+
+	one.robot
+
+***Settings ***
+
+***Variables ***
+${message}=     Helloworld!!!
+***Test cases ***
+Print Variable To Console
+    Log To Console      ${message}
+
+***Keywords ***
+
+cmd>robot one.robot
+
+___________________________________________________
+***Settings ***
+***Variables ***
+***Test cases***
+***Key workds***
+
+------------------------------------------------
+robot --outputdir results tests/shoping.robot
+This will:
+
+Store log.html, report.html, and output.xml in the results/ folder.
+
+cmd> robot --outputdir robots/fw/reports  robots/fw/tests/shoping.robot
+cmd> robot --outputdir robots/fw/fw-reports  robots/fw/tests/loginPage.robot
+cmd> robot --outputdir robots/fw/fw-reports  robots/fw/tests/
+
+--------------------------------------------------
+
+cmd>robot .
+to run all test cases parallel need to install the plugin
+cmd>pip install -U robotframework-pabot
+
+run all testcases parallely
+cmd>pabot .
+run all testcases in a file parallely
+cmd>pabot --testlevelsplit  nameoffile.robot
+
+
+->	to run all the testcases in folder
+cmd>robot -t "testcasename" .   
+or
+cmd>robot -t "testcasename" filename.robot
+->	with partial testcasename as shown below 
+cmd>robot -t "input*" . 
+->	running test with tag name for this we need to add below statement to testcasename
+	Testcase  [tags]  SMOKE 
+cmd>robot --include SMOKE . 
+->	run test with multiple tags 
+cmd>robot --include SMOKEORREGRESSION .
+	Testcase  [tags]  SMOKE 
+cmd>robot --include SMOKE . 
+cmd>robot --include SMOKE AND REGRESSION . 
+	Testcase  [tags]  SMOKE REGRESSION 
+cmd>robot --include SMOKE . 
+->	run the total test suite but exclude one testcasename 
+	Testcase  [tags]  NEW 
+cmd>robot --exclude NEW . 
+->	to run test in perticular folder for example the tests folder come out of the test folder and run tests by below command 
+cmd>robot --suit tests . 
+->	to run the failed testcases 
+cmd>robot --rerunfailed output.xml
+->	command line argument passing and using 
+cmd>robot --variable nameofvariable:value testcasename
+
+____________________________________

@@ -1,0 +1,82 @@
+
+Creating the project
+	1.create folder Project-1
+		a.clone the git project of rentals-api(cmd>git clone )
+	2.in the above folder create project rentals-api
+			cmd>uv init rentals-api
+	3. Go inside your second project folder
+		cd rentals-api
+	4.Initialize the uv Python project
+		uv init --python 3.12
+	5. Install MCP SDK + MCP CLI
+		uv add "mcp[cli]>=2"
+	6.Optional - useful if you plan to use notebooks/Jupyter
+		uv add --dev ipykernel
+	7.In server.py added the below code
+	
+	from mcp.server import MCPServer
+import sqlite3
+
+Krishchaya=MCPServer(name="rentals_api_mcp", title="Rentals API MCP",  version="1.0.0")
+
+@Krishchaya.resource("rental://deployments/latest")
+def get_latest_version()->str:
+    with sqlite3.connect("telemetry.db") as conn:
+        cursor = conn.execute('SELECT "version" FROM "deploys" ORDER BY "ts" DESC LIMIT 1')
+        result = cursor.fetchone()
+
+    if result:
+        print("Latest deployed version:", result[0])
+    else:
+        print("No deployment records found")
+    return result[0] if result else "No deployment records found"
+
+if __name__ == "__main__":
+    Krishchaya.run("stdio")
+
+
+8.npx @modelcontextprotocol/inspector
+9.With this command the mcp inspector will open
+	cmd>uv run mcp dev server.py
+10.add the below code to config file of claude desktop application
+	path:claude desktop->left bottome your username -> settings -> development -> edit config file
+11.for uv.exe path use below command:
+	cmd>where.exe uv 
+12.path of config file for claude desktop application
+	C:\Users\hp\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc
+	
+{
+  "mcpServers": {
+    "rentals_api_mcp": {
+      "command": "C:\\Users\\hp\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+      "args": [
+        "run",
+		"--directory",
+		"D:\\LearningZone\\OpenTrail\\Build-your-portfoli\\MCP\\7_Project-1\\rentals-api\\rentals_api_mcp",
+		"server.py"
+      ]
+    }
+  }
+}
+13.command to open the mcp inspector
+	cmd> npx @modelcontextprotocol/inspector uv run python rentals_api_mcp/server.py
+
+FOR STREAMABLE_HTTP STEPS:
+1.In server.py add this line
+	if __name__ == "__main__":
+		Krishchaya.run("streamable-http",local_host="0.0.0.0", local_port=8000)
+2.comment below line
+	    # Krishchaya.run("stdio")
+3.run command	
+	cmd>uv run server.py
+
+4.Parallely run this code in other terminal	to open mcp inspector
+	cmd>npx @modelcontextprotocol/inspector
+5.for the above command the MCP INSPECTOR IS OPEND,NOW WE NEED TO ADD THE SERVER MANUALLY
+		Server ID *
+			SELF_DRIVE_1
+		Transport
+			streamable-http
+		URL *
+			http://127.0.0.1:9090/mcp
+	

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.2.2 (Python 3.13.3 on win32)" generated="2025-06-17T21:49:38.609835" rpa="false" schemaversion="5">
+<suite id="s1" name="loginFromCsv" source="D:\mkc\pyleafs\robots\fw\tests\loginFromCsv.robot">
+<test id="s1-t1" name="login" line="9">
+<status status="FAIL" start="2025-06-17T21:49:39.005710" elapsed="0.001507">Test cannot be empty.</status>
+</test>
+<status status="FAIL" start="2025-06-17T21:49:38.611919" elapsed="0.398181"/>
+</suite>
+<statistics>
+<total>
+<stat pass="0" fail="1" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="loginFromCsv" id="s1" pass="0" fail="1" skip="0">loginFromCsv</stat>
+</suite>
+</statistics>
+<errors>
+<msg time="2025-06-17T21:49:38.997556" level="ERROR">[ DataDriver ] Error in robot file:
+  File "D:\mkc\pyleafs\robots\fw\tests\loginFromCsv.robot", line 0</msg>
+<msg time="2025-06-17T21:49:38.997810" level="ERROR">In source file:
+  File "D:\mkc\pyleafs\robots\fw\tests\userdata.csv", line 0</msg>
+<msg time="2025-06-17T21:49:39.004509" level="ERROR">Calling method '_start_suite' of listener 'DataDriver' failed: ValueError: Unassigned requiered argument detected: ${r}.</msg>
+</errors>
+</robot>

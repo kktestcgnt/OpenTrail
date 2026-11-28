@@ -1,2 +1,38 @@
-**/.venv/
-**/_pychache_/
+# Virtual environments
+.venv/
+venv/
+
+# Configuration and credentials
+.config
+.env
+.env.*
+!.env.example
+claude_desktop_config.json
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Log files
+*.log
+
+# API keys and credentials
+API_KEYS/
+.env
+.env.*
+!.env.example
+.config
+claude_desktop_config.json
+*api_key*.txt
+*API_Key*.txt
+*api_key*.png
+*credentials*.json
+*secret*.txt

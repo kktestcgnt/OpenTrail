@@ -1,0 +1,56 @@
+1.create folder mcp_servers_tools_resourses 
+2.in the above folder create project tools_resourses
+		cmd>uv init tools_resourses
+3. Go inside your second project folder
+	cd tools_resourses
+4.Initialize the uv Python project
+	uv init --python 3.12
+5. Install MCP SDK + MCP CLI
+	uv add "mcp[cli]>=2"
+6.Optional - useful if you plan to use notebooks/Jupyter
+	uv add --dev ipykernel
+7.In server.py added the below code
+		from mcp.server import  MCPServer
+
+		mcp = MCPServer("Tools and Resources")
+
+
+		@mcp.tool()
+		def add(x:int,y:int)->float:
+			return x*y
+
+		@mcp.tool()
+		def sub(x:int,y:int)->int:
+			return x//y
+
+
+		@mcp.resource("math://table/{num}")
+		def table(num:int)->str:
+			return "\n".join(f"{num} * {i} ={num * i}" for i in range(1,3))
+
+		@mcp.resource("math://constants")
+		def constants()->str:
+			return "pi = 3.714\n""inch = 2.54cm"
+
+		if __name__ == "__main__":
+			mcp.run()
+			
+8.npx @modelcontextprotocol/inspector
+9.With this command mcp inspector will open
+	cmd>uv run mcp dev server.py
+10.In claude_desktop_config.json need to add below statements
+			path:claude desktop->left bottome your username -> settings -> development -> edit config file
+{
+  "mcpServers": {
+    "Tools and Resources": {
+      "command": "C:\\Users\\hp\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+      "args": [
+        "run",
+		"--directory",
+		"D:\\LearningZone\\OpenTrail\\Build-your-portfoli\\MCP\\4_mcp_servers_tools_resourses\\tools_resourses",
+		"server.py"
+      ]
+    }
+  }
+}
+	

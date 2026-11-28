@@ -1,0 +1,88 @@
+1.Create a mcp_http_stream folder
+2.traverse to mcp_http_stream and give below command to create project
+	cmd>uv init transport_httpStream
+3.Initialize the uv Python project
+	cmd>uv init --python 3.15
+4.Install MCP SDK + MCP CLI
+	cmd>uv add "mcp[cli]>=2"
+5.Below command is used to enable the mcp inspector avaliable for testing
+	cmd>uv add --dev ipykernel
+6.create the python file httpStream_server.py and add below code
+7.Add the below code to the file
+			from mcp.server import  MCPServer
+
+			Krish=MCPServer("HTTP-STREAM_TOOL_RESPONSE_PROMPTING",
+							instructions="Bundle_of_all")
+
+
+			@Krish.tool(title="Addition to two numbers")
+			def add(x:int,y:int)->int:
+				return x+y
+
+			@Krish.resource("wishes://{person_name}")
+			def greetings(person_name:str)->str:
+				return f"Hi {person_name} Hyderabad welcomes you"
+
+			@Krish.prompt(title="Board Elections")
+			def comapany_head(name:str)->str:
+				return f"Here is Mr.{name} is elected as president for one of Fortune 500 company"
+
+
+			app=Krish.streamable_http_app()#cmd> uv run uvicorn httpStream_server:app --port=8000
+
+			if __name__ == "__main__":
+				Krish.run("stdio")
+				
+8.Run this command in terminal
+	cmd>uv run uvicorn httpStream_server:app --port=8000
+	
+9.Parallely run this code in other terminal	to open mcp inspector
+	cmd>npx @modelcontextprotocol/inspector
+	
+10.for the above command the MCP INSPECTOR IS OPEND,NOW WE NEED TO ADD THE SERVER MANUALLY
+		Server ID *
+			SELF_DRIVE_1
+		Transport
+			streamable-http
+		URL *
+			http://127.0.0.1:8000/mcp
+		
+11.Connect
+
+SECONDWAY OF RUNNING THE SERVER
+	1.Comment this statement
+		app=Krish.streamable_http_app()
+	2.Instead of Krish.run("stdio") add below statement		
+		Krish.run("streamable-http",host="0.0.0.0",port=8001)
+	3.run command	
+		cmd>uv run httpStream_server.py
+	4.Parallely run this code in other terminal	to open mcp inspector
+		cmd>npx @modelcontextprotocol/inspector
+	
+	5.for the above command the MCP INSPECTOR IS OPEND,NOW WE NEED TO ADD THE SERVER MANUALLY
+		Server ID *
+			SELF_DRIVE_2
+		Transport
+			streamable-http
+		URL *
+			http://localhost:8001/mcp
+	
+	
+	
+	
+Notes:
+	mcp.run("streamble-http",host="0.0.0.0",port=8000)
+	cmd>uv run server.py
+						or
+	before if __name__ == '__main__",add the below statement and comment mcp.run
+		app=mcp.streamable_http_app()
+		if __name__ == '__main__"
+			#mcp.run()
+	cmd>uv run uvicorn server:app --port 8000
+		
+	
+for both same url
+url-http://localhost:8000/mcp
+	
+
+	

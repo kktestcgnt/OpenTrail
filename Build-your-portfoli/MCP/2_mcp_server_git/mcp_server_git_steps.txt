@@ -1,0 +1,22 @@
+below all the steps refrenced from :  https://chatgpt.com/c/6ae6193a-936c-83ee-ad0e-8303ca7c74cb
+
+1.cmd>git --version
+2.cmd>python --version
+3.mcp_server_git>git clone https://github.com/kktestcgnt/pyleafs.git
+3.mcp_server_git>uv init vc_git_mcp
+4.D:\LearningZone\OpenTrail\Build-your-portfoli\MCP\mcp_server_git\pyleafs>uvx mcp-server-git --repository "D:\LearningZone\OpenTrail\Build-your-portfoli\MCP\mcp_server_git\pyleafs"
+5.where.exe uvx
+	path:C:\Users\hp\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\uvx.exe
+6.In claude_desktop_config.json need to add below statements
+	{
+  "mcpServers": {
+    "git": {
+      "command": "C:\\Users\\hp\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uvx.exe",
+      "args": [
+        "mcp-server-git",
+        "--repository",
+        "D:\\LearningZone\\OpenTrail\\Build-your-portfoli\\MCP\\2_mcp_server_git\\pyleafs"
+      ]
+    }
+  }
+}

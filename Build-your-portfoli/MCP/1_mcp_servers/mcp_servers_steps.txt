@@ -1,0 +1,81 @@
+
+	For first time setup
+1.install node js using nvm
+		winget install -e --id CoreyButler.NVMforWindows
+2.Install latest lts
+3.nvm install lts
+4.nvm use lts
+5.node --version
+6.npm --version
+7.npx --version
+8.install claude desktop on your laptop
+
+Creating the project
+	1.create folder mcp_servers
+	2.in the above folder create project learning_mcp
+			cmd>uv init learning_mcp
+	3. Go inside your second project folder
+		cd learning_mcp
+	4.Initialize the uv Python project
+		uv init --python 3.12
+	5. Install MCP SDK + MCP CLI
+		uv add "mcp[cli]>=2"
+	6.Optional - useful if you plan to use notebooks/Jupyter
+		uv add --dev ipykernel
+	7.In server.py added the below code
+	
+	from mcp.server import  MCPServer
+	mcp=MCPServer("hello-mcp")
+	
+	@mcp.tool()
+	def add(a:int,b:int)->int:
+		"""
+		Add two numbers.
+
+		Args:
+			a (int): Number 1.
+			b (int): Number 2.
+
+		Returns:
+			int: Sum of two numbers.
+		"""
+		return a+b
+
+	@mcp.tool()
+	def mul(a:int,b:int)->int:
+		"""
+		mul two numbers.
+
+		Args:
+			a (int): Number 1.
+			b (int): Number 2.
+
+		Returns:
+			int: Mul of two numbers.
+		"""
+		return a*b
+
+	if __name__ == "__main__":
+		mcp.run()
+
+
+8.npx @modelcontextprotocol/inspector
+9.With this command the mcp inspector will open
+	cmd>uv run mcp dev server.py
+10.add the below code to config file of claude desktop application
+	path:claude desktop->left bottome your username -> settings -> development -> edit config file
+11.for uv.exe path use below command:
+	cmd>where.exe uv 
+{
+  "mcpServers": {
+    "hello-mcp": {
+      "command": "C:\\Users\\hp\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe",
+      "args": [
+        "run",
+		"--directory",
+		"D:\\LearningZone\\OpenTrail\\Build-your-portfoli\\MCP\\1_mcp_servers\\learning_mcp",
+		"server.py"
+      ]
+    }
+  }
+}

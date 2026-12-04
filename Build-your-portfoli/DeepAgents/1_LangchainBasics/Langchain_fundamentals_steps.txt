@@ -1,0 +1,401 @@
+cmd>uv init langchain_fundamentals
+cmd>cd langchain_fundamentals
+cmd>uv python pin 3.15
+cmd>uv add langchain langchain-google-genai
+Open current directory in visual studio
+	cmd>code .
+Selecting the python interpreter
+	windows:ctrl+shift+P
+	>
+	Python: Select Interpreter
+Select the model from google ai studio
+	model=gemini-3.1-flash-lite
+******************code steps*****************
+		main.py
+
+from langchain-google-genai	import ChatGoogleGenerativeAI
+
+llm=ChatGoogleGenerativeAI(
+	model="gemini-3.1-flash-lite",
+	api_key="paste your google api key here"
+)
+response=llm.invoke("Who is CM of Telangana")
+print(response)
+
+cmd>uv run main.py
+
+*******************************************************************
+							2nd method
+add the python package
+	cmd>uv add python-dotenv
+	
+cmd>create .env file in project folder and paste the key
+				.env file
+GOOGLE_API_KEY='your google api key here'
+
+*************main.py************************
+from langchain-google-genai	import ChatGoogleGenerativeAI
+from dotenv import load_dotenv
+import os
+
+print(value of google api key"+os.getenv('GOOGLE_API_KEY'))
+load_dotenv()
+print(value of google api key"+os.getenv('GOOGLE_API_KEY'))
+
+llm=ChatGoogleGenerativeAI(
+	model="gemini-3.1-flash-lite",
+	
+)
+response=llm.invoke("Who is CM of Telangana")
+print(response)
+
+cmd>uv run main.py
+*****************************************************
+Message types
+	SystemMessage=Persona(You are south indian grandma)
+	HumanMessage=your question
+	AIMessage= Response from model
+
+*************main.py************************
+from langchain-google-genai	import ChatGoogleGenerativeAI
+from langchain_core.message import SystemMessage,HumanMessage,AIMessage
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+llm=ChatGoogleGenerativeAI(
+	model="gemini-3.1-flash-lite",
+	
+)
+
+Messages=[
+	SystemMessage("you are south indian grandma"),
+	HumanMessage("Explain about a king has 7Sons story"),
+	]
+	
+response=llm.invoke(Messages)
+print(response)
+print(response.text)
+
+cmd>uv run main.py	
+
+CHECK THE OPENROUTER.AI AND BUILD THE SAME AS ABOVE
+
+*******************************with different model parameters***********************************
+
+from langchain-google-genai	import ChatGoogleGenerativeAI
+from langchain_core.message import SystemMessage,HumanMessage,AIMessage
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+llm=ChatGoogleGenerativeAI(
+	model="gemini-3.1-flash-lite",
+	temperature=0.6,
+	max_tokens=250,
+	timeout=50,
+	max_retries=2
+)
+
+Messages=[
+	SystemMessage("you are south indian grandma"),
+	HumanMessage("Explain about a king has 7Sons story"),
+	]
+	
+response=llm.invoke(Messages)
+print(response)
+print(response.text)
+cmd>uv run main.py
+
+=>change the temperature from 0.3 to 1.9 or 2 and see  the output along with changing the max_token length
+
+**********************************dynamic inputs to messages**********************************
+from langchain-google-genai	import ChatGoogleGenerativeAI
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+
+country=input("Enter country of your choice : ")
+llm=ChatGoogleGenerativeAI(
+	model="gemini-3.1-flash-lite",
+	
+)
+response=llm.invoke(f"Captial of {country}")
+print(response.text)
+
+cmd>uv run main.py
+*******************************dynamic inputs with prompts**************************
+from langchain-google-genai	import ChatGoogleGenerativeAI
+from dotenv import load_dotenv
+import os
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.message import SystemMessage,HumanMessage,AIMessa
+
+load_dotenv()
+
+llm=ChatGoogleGenerativeAI(
+	model="gemini-3.1-flash-lite",
+	temperature=0.6,
+	)
+
+prompt = ChatPromptTemplate.from_messages([
+	("system",
+	"Your are an expert {subject} instructor"
+	"Teach students at the {level} level"
+	"Respond in {language}"
+	),
+	(
+	"human",
+	"Explain {topic} with a real world example"
+	)
+])
+
+subject=input("Enter the subject :")
+level=input("Enter your level is expertiee : ")
+language=input("The language you want explination : ")
+topic=input("Enter the topic you want : ")
+
+message=prompt.invoke(
+	"subject":subject,
+	"level":level,
+	"language":language,
+	"topic":topic
+)
+output=llm.invoke(messages)
+print(output.text)
+cmd>uv run main.py
+************************PIPES IMPLEMENTION FOR ABOVE EXAMPLE******************
+from langchain-google-genai	import ChatGoogleGenerativeAI
+from dotenv import load_dotenv
+import os
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.message import SystemMessage,HumanMessage,AIMessa
+
+load_dotenv()
+llm=ChatGoogleGenerativeAI(
+	model="gemini-3.1-flash-lite",
+	temperature=0.6,
+)
+
+prompt = ChatPromptTemplate.from_messages([
+	("system",
+	"Your are an expert {subject} instructor"
+	"Teach students at the {level} level"
+	"Respond in {language}"
+	),
+	(
+	"human",
+	"Explain {topic} with a real world example"
+	)
+])
+subject=input("Enter the subject :")
+level=input("Enter your level is expertiee : ")
+language=input("The language you want explination : ")
+topic=input("Enter the topic you want : ")
+
+chain=prompt | llm
+output=chain.invoke(
+	"subject":subject,
+	"level":level,
+	"language":language,
+	"topic":topic
+)
+print(output.text)
+cmd>uv run main.py
+								or
+url : https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
+user : Admin
+Password: admin123
+
+from langchain_google_genai import ChatGoogleGenerativeAI
+from dotenv import load_dotenv
+from langchain_core.prompts import ChatPromptTemplate
+
+load_dotenv()
+
+u_model=ChatGoogleGenerativeAI(
+    model="gemini-3.1-flash-lite",
+    temperature=0.1
+)
+prompt=ChatPromptTemplate.from_messages([
+    ("system","you are experianced automation test scripts developer for an web automation"),
+    ("human","please develop the web automation script in language : {language}"
+     "and framework :{framework} for an web automation for scenario : {scenario} "
+     "and the url : {url},whos user :{user}"
+     "and password : {password} and test case name :{testcase_name}"
+     "the test script should be in working one ,directly if i paste to any of the IDE "
+     "it should work without any changes and it should be in a ready to run format")
+])
+language=input("Enter the language (python/java/c#): ")
+framework=input("Enter the framework (selenium/playwright/robotframework): ")
+scenario=input("Enter the scenario (e.g., 'Login', 'Search'): ")
+url=input("Enter the URL: ")
+user=input("Enter the username: ")
+password=input("Enter the password: ")
+testcase_name=input("Enter the test case name: ")
+
+chain=prompt|u_model
+output=chain.invoke({
+    "language":language,
+    "framework":framework,
+    "scenario":scenario,
+    "url":url,
+    "user":user,
+    "password":password,
+    "testcase_name":testcase_name
+})
+print(output.text)
+
+
+cmd>uv run main.py
+**************************Different model venders using single langchain******************
+1.
+cmd>mkdir langchain_different_vendors
+cmd>cd langchain_different_vendors
+cmd>uv init .
+cmd>uv add langchain langchain-google-genai python-dotenv
+cmd>uv add langchain-openrouter
+				code
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+
+load_dotenv()
+
+model=init_chat_model(
+	model="gemini-3.1-flash-lite",
+	model_provider="google_genai"
+				or
+	model="~recursive/flint-latest:free",
+    model_provider="openrouter",
+)
+response=model.invoke("who is cm of Telangana?")
+print(response.text)
+
+cmd>uv run main.py
+
+2.
+pattern => model_provide:model_name
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+
+model_pattern="google_genai:gemini-3.1-flash-lite"
+selected_model=init_chat_model(model_pattern)
+
+result=selected_model.invoke("who is the cm of Telanagan?")
+print(result.text)
+
+cmd>uv run main.py
+
+3.
+cmd>add the model provider and model in .env file as shown below
+				.env file
+GOOGLE_API_KEY='your google api key here'
+MODEL_PROVIDER='google_genai'
+MODEL_NAME='gemini-3.1-flash-lite'
+
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+import os
+
+model_pattern=f"{os.getenv(MODEL_PROVIDER)}:{os.getenv(MODEL_NAME)}"
+selected_model=init_chat_model(model_pattern)
+
+result=selected_model.invoke("who is the cm of Telanagan?")
+print(result.text)
+
+cmd>uv run main.py
+********************************************************
+from tempfile import tempdir
+
+from langchain_core.prompts  import ChatPromptTemplate
+from dotenv import load_dotenv
+from langchain.chat_models import init_chat_model
+
+load_dotenv()
+
+user_agent = init_chat_model(
+    # model="gemini-3.5-flash-lite",
+    # model_provider="google_genai",
+    model="~recursive/flint-latest:free",
+    model_provider="openrouter",
+    configurable_fields="any",# This allows us to configure other params like temperature, max_tokens, etc at runtime.
+    temperature=0.7
+)
+
+prompt=ChatPromptTemplate.from_messages([
+   ("system","you are experianced automation test scripts developer for an web automation"),
+    ("human","please develop the web automation script in language : {language}"
+     "and framework :{framework} for an web automation for scenario : {scenario} "
+     "and the url : {url},whos user :{user}"
+     "and password : {password} and test case name :{testcase_name}"
+     "the test script should be in working one ,directly if i paste to any of the IDE "
+     "it should work without any changes and it should be in a ready to run format")
+])  
+language=input("Enter the language (python/java/c#): ")
+framework=input("Enter the framework (selenium/playwright/robotframework): ")
+scenario=input("Enter the scenario (e.g., 'Login', 'Search'): ")
+url=input("Enter the URL: ")
+user=input("Enter the username: ")
+password=input("Enter the password: ")
+testcase_name=input("Enter the test case name: ")
+
+chain=prompt|user_agent
+output=chain.invoke({
+    "language":language,
+    "framework":framework,
+    "scenario":scenario,
+    "url":url,
+    "user":user,
+    "password":password,
+    "testcase_name":testcase_name
+})
+
+text=output.text
+print(text)
+
+with open("robotframework_test.robot", "w", encoding="utf-8") as file:
+    file.write(text)
+*************************************************************************
+from langchain.chat_models import init_chat_model
+from langchain_core.prompts import ChatPromptTemplate
+from dotenv import load_dotenv  
+import os
+
+load_dotenv()
+
+model_pattern=f"{os.getenv('MODEL_PROVIDER')}:{os.getenv('MODEL')}"
+
+u_model=init_chat_model(model_pattern)
+
+prompt_msg=ChatPromptTemplate.from_messages([
+    ("system","you are experianced automation test scripts architect and developer for an web automation"),
+    ("human","please convert the following web automation script from file :{file_name} to : {language}"
+     "and converted file name should be : {converted_file_name} and add the necessary imports and "
+     "dependencies for the converted script to work without any changes and add the smoke test tag to this testcase"
+     "need the seperate setup and teardown methods for this testcase and the converted script should be in a ready to run format")
+])
+
+chain=prompt_msg|u_model
+language=input("Enter the language (python-selenium/python-playwright): ")
+converted_file_name=input("Enter the converted file name (e.g., 'login_test.py'): ")    
+file_name=input("Enter the original file name (e.g., 'robotframework_test.robot'): ")
+
+with open(file_name, "r", encoding="utf-8") as file:
+    text_to_be_converted = file.read()
+
+print("Krishna : \n", text_to_be_converted)
+
+result=chain.invoke({
+    "language":language,
+    "converted_file_name":converted_file_name,
+    "file_name":file_name
+})
+
+print(result.text)
+
+with open(converted_file_name, "w", encoding="utf-8") as file:
+    file.write(result.text)
+*******************************************************************************

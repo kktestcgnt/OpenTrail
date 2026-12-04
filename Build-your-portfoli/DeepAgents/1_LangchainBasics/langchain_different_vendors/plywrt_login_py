@@ -1,0 +1,80 @@
+Below is the converted Playwright script for the login test. The script is self-contained, uses synchronous Playwright API, includes separate setup and teardown methods for the test class, and adds a smoke test marker to the test case.
+
+**File name:** `plywrt_login_py`
+
+```python
+import pytest
+from playwright.sync_api import sync_playwright
+
+class TestLogin:
+    """
+    Test class for login functionality using Playwright.
+    """
+
+    def setup_method(self):
+        """
+        Setup: launch browser, create context and page, navigate to login page.
+        """
+        # Start Playwright
+        self.playwright = sync_playwright().start()
+        # Launch Chromium browser (set headless=False for debugging, True for CI)
+        self.browser = self.playwright.chromium.launch(headless=True)
+        # Create a new context (optional, but isolates cookies/storage)
+        self.context = self.browser.new_context()
+        # Create a new page
+        self.page = self.context.new_page()
+        # Navigate to the login page (adjust URL as needed)
+        self.page.goto("https://example.com/login")
+
+    def teardown_method(self):
+        """
+        Teardown: close page, context, browser, and stop Playwright.
+        """
+        # Close the page
+        if hasattr(self, 'page'):
+            self.page.close()
+        # Close the context
+        if hasattr(self, 'context'):
+            self.context.close()
+        # Close the browser
+        if hasattr(self, 'browser'):
+            self.browser.close()
+        # Stop Playwright
+        if hasattr(self, 'playwright'):
+            self.playwright.stop()
+
+    @pytest.mark.smoke
+    def test_login_successful(self):
+        """
+        Test login with valid credentials.
+        Steps:
+        1. Fill username and password fields.
+        2. Click the login button.
+        3. Assert that the login is successful (e.g., URL changes to a dashboard).
+        """
+        # Fill username and password (adjust selectors if needed)
+        self.page.fill("#username", "testuser")
+        self.page.fill("#password", "password")
+
+        # Click the login button
+        self.page.click("button[type='submit']")
+
+        # Assert successful login (example: URL should contain 'dashboard')
+        # Adjust assertion according to actual behavior
+        assert "/dashboard" in self.page.url
+
+# Dependencies to install:
+# pip install pytest playwright
+# playwright install chromium
+```
+
+**Explanation of key parts:**
+
+- **Imports**: `pytest` for test markers, `sync_playwright` from Playwright's sync API.
+- **Setup method**: Starts Playwright, launches Chromium (headless for CI), creates a context and page, navigates to the login URL.
+- **Teardown method**: Closes page, context, browser, and stops Playwright.
+- **Test method**: Uses `fill` and `click` with common selectors (`#username`, `#password`, `button[type='submit']`). Adjust these selectors to match the actual login page.
+- **Smoke tag**: The `@pytest.mark.smoke` decorator marks the test as a smoke test.
+- **Dependencies**: Comments at the bottom indicate required packages.
+
+The script is ready to run with `pytest plywrt_login_py`. Make sure the target login page is accessible and the selectors are correct for your application. If the original script used different selectors or logic, replace the locators and assertions accordingly.

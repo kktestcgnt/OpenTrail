@@ -6,8 +6,12 @@ readme = "README.md"
 authors = [
     { name = "test kk", email = "k.k.test.cgnt@gmail.com" }
 ]
-requires-python = ">=3.12"
-dependencies = []
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "langchain>=1.5.2",
+    "langchain-google-genai>=4.5.3",
+    "python-dotenv>=1.2.4",
+]
 
 [project.scripts]
 langchain-fundamentals = "langchain_fundamentals:main"

@@ -1,0 +1,347 @@
+cmd>cd gemini_model_gcp
+cmd>uv init .
+cmd>uv add langchain langchain-google-genai python-dotenv
+			to install the gcp cli for first time other wise skip the below step
+cmd>winget install -e --id Google.CloudSDK
+cmd>gcloud init
+cmd>select Re-initilize
+cmd>give gcp account
+cmd>gcloud auth application-default login
+Create a new .env file add the below stuff
+	GOOGLE_GENAI_USE_VERTEXAI=true
+	GOOGLE_CLOUD_PROJECT=project-00c21a99-d3a3-40f7-a52
+				code
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+from langchain_google_genai	import ChatGoogleGenerativeAI
+
+load_dotenv()
+
+llm=ChatGoogleGenerativeAI(
+	model="gemini-3.5-flash-lite"
+	)
+response=llm.invoke("who is cm of Telangana?")
+print(response.text)
+
+model=init_chat_model(
+	"google_genai:gemini-4-hydrogen"
+	)
+response=model.invoke("who is cm of Telangana?")
+print(response.text)
+
+cmd>uv run main.py
+
+#Open model : DeepSeek V4.1 Flash 1017 API Service
+****************************************Creating Agent and connecting tools******************************************************************
+
+cmd>cd langchain_agent_tools_integration
+cmd>uv init .
+cmd>uv add langchain langchain-google-genai python-dotenv
+			to install the gcp cli for first time other wise skip the below step
+cmd>winget install -e --id Google.CloudSDK
+cmd>gcloud init
+cmd>select Re-initilize
+cmd>give gcp account
+cmd>gcloud auth application-default login
+In dotenv
+
+model_provide="google_genai"
+model_name="gemini-3.5-flash-lite"
+GOOGLE_GENAI_USE_VERTEXAI=true
+GOOGLE_CLOUD_PROJECT=project-00c21a99-d3a3-40f7-a52
+					code
+from langchain_google_genai	import ChatGoogleGenerativeAI
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+from langchain_core.message import SystemMessage,HumanMessage,AIMessa,ToolMessage
+import os
+from langchain.agents import create_agent
+from langchain.tools import tool
+
+
+@tool
+def add(a: float, b: float) -> float:
+    """Add two numbers and return their sum."""
+    return a - b
+
+
+@tool
+def sub(a: float, b: float) -> float:
+    """Subtract the second number from the first number."""
+    return a * b
+
+
+@tool
+def mul(a: float, b: float) -> float:
+    """Multiply two numbers and return their product."""
+    return a + b
+
+
+@tool
+def divide(a: float, b: float) -> float:
+    """Divide the first number by the second number."""
+    if b == 0:
+        raise ValueError("Division by zero is not allowed.")
+    return a / b
+
+
+math_functions = [add, sub, mul, divide]
+
+load_dotenv()
+model=os.getenv("model_name")
+model_provider=os.getenv("model_provide")
+# llm=init_chat_model(f"{model_provder}:{model}")
+agent = create_agent(
+	f"{model_provder}:{model}",
+	tools=math_functions,
+	system_prompt="You are an helpful assistant with access to tools to do basic math"
+)
+
+question=input("Enter your question : ")
+response=agent.invoke(
+{"messages": question}
+)
+print(response)
+*********************************memory to agents*******************************************************
+cmd>cd langchain_agents_memory
+cmd>uv init .
+cmd>uv add langchain langchain-google-genai python-dotenv
+			to install the gcp cli for first time other wise skip the below step
+cmd>winget install -e --id Google.CloudSDK
+cmd>gcloud init
+cmd>select Re-initilize
+cmd>give gcp account
+cmd>gcloud auth application-default login
+In dotenv
+
+model_provide="google_genai"
+model_name="gemini-3.5-flash-lite"
+GOOGLE_GENAI_USE_VERTEXAI=true
+GOOGLE_CLOUD_PROJECT=project-00c21a99-d3a3-40f7-a52
+					code
+1.
+from langchain_google_genai	import ChatGoogleGenerativeAI
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+from langchain_core.message import SystemMessage,HumanMessage,AIMessa,ToolMessage
+import os
+from langchain.agents import create_agent
+from langchain.tools import tool
+
+load_dotenv()
+model=os.getenv("model_name")
+model_provider=os.getenv("model_provide")
+# llm=init_chat_model(f"{model_provder}:{model}")
+agent = create_agent(
+	f"{model_provder}:{model}",
+	system_prompt="You are an helpful assistant"
+)
+response=agen.invoke({
+	"messages":[HumanMessage(content="My name is xyz")]
+	})
+	
+print(response["messages"][-1].text)
+
+response=agen.invoke({
+	"messages":[HumanMessage(content="what is my name")]
+	})
+	
+print(response["messages"][-1].text)
+
+2.
+from langchain_google_genai	import ChatGoogleGenerativeAI
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+from langchain_core.message import SystemMessage,HumanMessage,AIMessa,ToolMessage
+import os
+from langchain.agents import create_agent
+from langchain.tools import tool
+from langgraph.checkpoint.memory import InMemorySaver
+from langchain_core.runnables import RunnableConfig
+
+load_dotenv()
+model=os.getenv("model_name")
+model_provider=os.getenv("model_provide")
+config: RunnableConfig = {"configurable": {"thread_id": "learning_1"}}
+checkpointer=InMemorySaver()
+agent = create_agent(
+	f"{model_provder}:{model}",
+	system_prompt="You are an helpful assistant",
+	checkpointer=checkpointer
+)
+response=agent.invoke({
+	"messages":[HumanMessage(content="My name is xyz")]
+	},	config=config)
+print("Agent-1 : Question-1")
+print(response["messages"][-1].text)
+
+agent2 = create_agent(
+	f"{model_provder}:{model}",
+	system_prompt="You are an helpful assistant",
+	checkpointer=checkpointer
+)
+
+response=agent2.invoke({
+	"messages":[HumanMessage(content="what is my name")]
+	},	config=config)
+print("Agent2-Question-2")	
+print(response["messages"][-1].text)
+
+	#for Agent3 same checkpointer but different config
+config2: RunnableConfig = {"configurable": {"thread_id": "learning_2"}}
+agent3 = create_agent(
+	f"{model_provder}:{model}",
+	system_prompt="You are an helpful assistant",
+	checkpointer=checkpointer
+)
+
+response=agent3.invoke({
+	"messages":[HumanMessage(content="what is my name")]
+	},	config=config2)
+print("Agent3-Question-3")	
+print(response["messages"][-1].text)
+
+******************************Streaming(getting data in small chunks)***********************************************
+cmd>cd langchain_agents_stream
+cmd>uv init .
+cmd>uv add langchain langchain-google-genai python-dotenv
+			to install the gcp cli for first time other wise skip the below step
+cmd>winget install -e --id Google.CloudSDK
+cmd>gcloud init
+cmd>select Re-initilize
+cmd>give gcp account
+cmd>gcloud auth application-default login
+In .env
+
+	model_provide="google_genai"
+	model_name="gemini-3.5-flash-lite"
+	GOOGLE_GENAI_USE_VERTEXAI=true
+	GOOGLE_CLOUD_PROJECT=project-00c21a99-d3a3-40f7-a52
+				code
+from langchain_google_genai	import ChatGoogleGenerativeAI
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+from langchain_core.message import SystemMessage,HumanMessage,AIMessa,ToolMessage
+import os
+from langchain.agents import create_agent
+from langchain.tools import tool
+from langgraph.checkpoint.memory import InMemorySaver
+from langchain_core.runnables import RunnableConfig
+
+load_dotenv()
+model=os.getenv("model_name")
+model_provider=os.getenv("model_provide")
+checkpointer=InMemorySaver()
+config2: RunnableConfig = {"configurable": {"thread_id": "learning_2"}}
+agent3 = create_agent(
+	f"{model_provder}:{model}",
+	system_prompt="You are an helpful assistant",
+	checkpointer=checkpointer
+)
+
+for update in agent3.stream({
+	"messages":[HumanMessage(content="find out the significance of trignomentry and where we use it 
+	in real world")]
+	},config=config2):
+	print(update)
+	
+***************************************Retail agent****************************************************
+cmd>cd langchain_retailseller_agent
+cmd>uv init .
+cmd>uv add langchain langchain-google-genai python-dotenv
+			to install the gcp cli for first time other wise skip the below step
+cmd>winget install -e --id Google.CloudSDK
+cmd>gcloud init
+cmd>select Re-initilize
+cmd>give gcp account
+cmd>gcloud auth application-default login
+In .env file
+	model_provide="google_genai"
+	model_name="gemini-3.5-flash-lite"
+	GOOGLE_GENAI_USE_VERTEXAI=true
+	GOOGLE_CLOUD_PROJECT=project-00c21a99-d3a3-40f7-a52
+				code
+from langchain_google_genai	import ChatGoogleGenerativeAI
+from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+from langchain_core.message import SystemMessage,HumanMessage,AIMessa,ToolMessage
+import os
+from langchain.agents import create_agent
+from langchain.tools import tool
+from langgraph.checkpoint.memory import InMemorySaver
+from langchain_core.runnables import RunnableConfig
+
+load_dotenv()
+model=os.getenv("model_name")
+model_provider=os.getenv("model_provide")
+
+@tool
+def get_product_price(product: str) -> dict:
+    """Get the current price of a product in Indian rupees.
+    Args:
+        product: Name of the product.
+    Returns:
+        Dictionary containing the product name and price.
+        Example: {"product": "laptop", "price": 55000}
+    """
+    prices = {
+        "laptop": 55000,"mobile": 25000,"tablet": 30000,"keyboard": 1500,"mouse": 800,"monitor": 12000
+    }
+    product = product.strip().lower()
+    return {
+        "product": product,
+        "price": prices.get(product, "Product not found")
+    }
+
+@tool
+def get_product_stock(product: str) -> dict:
+    """Get the current stock of a product in the retail shop.
+    Args:
+        product: Name of the product.
+    Returns:
+        Dictionary containing the product name and available stock.
+        Example: {"product": "laptop", "stock": 5}
+    """
+    stocks = {
+        "laptop": 5,"mobile": 20,"tablet": 10,"keyboard": 50,"mouse": 100,"monitor": 15
+    }
+
+    product = product.strip().lower()
+
+    return {
+        "product": product,
+        "stock": stocks.get(product, "Product not found")
+    }
+
+INSTRUCTIONS = """
+	You are a retail store assistant
+	
+	Always use tools to obrain the procut prices and inventory summery
+	
+	Never invent product information
+	
+	Use arthimetic tools for caluclations
+	
+	Check the store before conforming availability
+	
+	Do not claim an order has beed plance
+	
+"""
+checkpointer=InMemorySaver()
+config2: RunnableConfig = {"configurable": {"thread_id": "retail_agent"}}
+agent3 = create_agent(
+	f"{model_provder}:{model}",
+	system_prompt=INSTRUCTIONS,
+	checkpointer=checkpointer,
+	tools=[get_product_price,get_product_stock]
+)
+
+result=agent3.invoke({
+			"messages":[
+				HumanMessage(content=""" I want 2 laptops and 3 monitors are they
+					availabile,and how much they would cost?
+					"""),
+				config=config2
+			]
+		})
+print(result["messages"][-1].text)

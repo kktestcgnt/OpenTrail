@@ -43,7 +43,7 @@ cmd>gcloud init
 cmd>select Re-initilize
 cmd>give gcp account
 cmd>gcloud auth application-default login
-In dotenv
+In .env
 
 model_provide="google_genai"
 model_name="gemini-3.5-flash-lite"
@@ -112,14 +112,14 @@ cmd>gcloud init
 cmd>select Re-initilize
 cmd>give gcp account
 cmd>gcloud auth application-default login
-In dotenv
+In .env
 
 model_provide="google_genai"
 model_name="gemini-3.5-flash-lite"
 GOOGLE_GENAI_USE_VERTEXAI=true
 GOOGLE_CLOUD_PROJECT=project-00c21a99-d3a3-40f7-a52
 					code
-1.
+1.Without memory
 from langchain_google_genai	import ChatGoogleGenerativeAI
 from langchain.chat_models import init_chat_model
 from dotenv import load_dotenv
@@ -148,7 +148,7 @@ response=agen.invoke({
 	
 print(response["messages"][-1].text)
 
-2.
+2.With memory
 from langchain_google_genai	import ChatGoogleGenerativeAI
 from langchain.chat_models import init_chat_model
 from dotenv import load_dotenv

@@ -1,0 +1,21 @@
+[project]
+name = "langchain-agent-tools-intigration"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "test kk", email = "k.k.test.cgnt@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "langchain>=1.5.3",
+    "langchain-google-genai>=4.6.0",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+langchain-agent-tools-intigration = "langchain_agent_tools_intigration:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"

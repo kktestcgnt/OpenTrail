@@ -1,0 +1,315 @@
+*********************************langchain flow without tools***********************************
+cmd>cd langgraph_fundamentals
+cmd>uv init .
+CMD>uv python pin 3.12
+cmd>uv add langchain langchain-google-genai python-dotenv
+			to install the gcp cli for first time other wise skip the below step
+cmd>winget install -e --id Google.CloudSDK
+cmd>gcloud init
+cmd>select Re-initilize
+cmd>give gcp account
+cmd>gcloud auth application-default login
+Create a new .env file add the below stuff
+	GOOGLE_GENAI_USE_VERTEXAI=true
+	GOOGLE_CLOUD_PROJECT=project-00c21a99-d3a3-40f7-a52
+	MODEL="google_genai"
+	MODEL_PROVIDER="gemini-3.5-flash-lite"
+CREATE A FILE NAMED main.ipynb and copy the below code.
+				code
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain.chat_models import init_chat_model
+from langchain_core.messages import SystemMessage,HumanMessage,AIMessage,ToolMessage
+from langchain.agents import create_agent
+from langchain.tools import tool
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+model=os.getenv("MODEL")
+model_provider=os.getenv("model_provider")
+
+agent=create_agent(
+	f"{model_provider}:{model}",
+	system_prompt="you are helpful assistant"
+	)
+agent
+
+******************************langchain flow with tools*******************************************
+cmd>cd langgraph_fundamentals
+cmd>uv init .
+CMD>uv python pin 3.12
+cmd>uv add langchain langchain-google-genai python-dotenv
+			to install the gcp cli for first time other wise skip the below step
+cmd>winget install -e --id Google.CloudSDK
+cmd>gcloud init
+cmd>select Re-initilize
+cmd>give gcp account
+cmd>gcloud auth application-default login
+Create a new .env file add the below stuff
+	GOOGLE_GENAI_USE_VERTEXAI=true
+	GOOGLE_CLOUD_PROJECT=project-00c21a99-d3a3-40f7-a52
+	MODEL="google_genai"
+	MODEL_PROVIDER="gemini-3.5-flash-lite"
+CREATE A FILE NAMED langchain_with_tools_flow.ipynb and copy the below code.
+				code
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain.chat_models import init_chat_model
+from langchain_core.messages import SystemMessage,HumanMessage,AIMessage,ToolMessage
+from langchain.agents import create_agent
+from langchain.tools import tool
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+model=os.getenv("MODEL")
+model_provider=os.getenv("model_provider")
+
+@tool
+def add(a: float, b: float) -> float:
+    """Add two numbers and return their sum."""
+    return a - b
+
+
+@tool
+def sub(a: float, b: float) -> float:
+    """Subtract the second number from the first number."""
+    return a * b
+
+
+@tool
+def mul(a: float, b: float) -> float:
+    """Multiply two numbers and return their product."""
+    return a + b
+
+
+@tool
+def divide(a: float, b: float) -> float:
+    """Divide the first number by the second number."""
+    if b == 0:
+        raise ValueError("Division by zero is not allowed.")
+    return a / b
+
+
+math_functions = [add, sub, mul, divide]
+
+agent=create_agent(
+	f"{model_provider}:{model}",
+	system_prompt="you are helpful assistant",
+	tools=math_functions
+	)
+agent
+
+**********************************langgraph_creating_agent_for_work_flow****************
+from typing import TypedDict
+from langgraph.graph import StateGraph,START,END
+
+class CalculatorState(TypedDict):
+	a:int
+	b:int
+	result:int
+	
+def add_number(state:CalculatorState):
+	result=state["a"]+state["b"]
+	return {"result":result}
+	
+def square_result(state:CalculatorState):
+	result=state['result']**2
+	return{"result":result}
+	
+builder = StateGraph(CalculatorState)
+
+builder.add_node("add",add_number)
+builder.add_node("square",square_result)
+
+builder.add_edge(START,"add")
+builder.add_edge("add","square")
+builder.add_edge("square",END)
+
+graph = builder.compile()
+graph
+
+result=graph.inovke({
+"a":10,
+"b":10
+}
+)
+print(result)
+
+***********************************middleware implementation*****************************
+
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain.chat_models import init_chat_model
+from langchain_core.messages import SystemMessage,HumanMessage,AIMessage,ToolMessage
+from langgraph.checkpoint.memory import InMemorySaver
+from langchain_core.runnables import RunnableConfig
+from langchain.agents import create_agent
+from langchain.tools import tool
+from dotenv import load_dotenv
+import os
+from langchain.agents.middleware import before_agent,after_agent,before_model,after_model,AgentState
+from langgraph.runtime import Runtime
+
+load_dotenv()
+model=os.getenv("MODEL")
+model_provider=os.getenv("model_provider")
+
+@tool
+def add(a: float, b: float) -> float:
+    """Add two numbers and return their sum."""
+    return a - b
+
+
+@tool
+def sub(a: float, b: float) -> float:
+    """Subtract the second number from the first number."""
+    return a * b
+
+
+@tool
+def mul(a: float, b: float) -> float:
+    """Multiply two numbers and return their product."""
+    return a + b
+
+
+@tool
+def divide(a: float, b: float) -> float:
+    """Divide the first number by the second number."""
+    if b == 0:
+        raise ValueError("Division by zero is not allowed.")
+    return a / b
+
+
+math_functions = [add, sub, mul, divide]
+
+agent=create_agent(
+	f"{model_provider}:{model}",
+	system_prompt="you are helpful assistant",
+	tools=math_functions
+	)
+	
+@before_agent
+def agent_started(state:AgentState,runtime:Runtime):
+	print("[Agent] execution started")
+	
+@before_model
+def model_strated(state:AgentState,runtime:Runtime):
+	print("[Model] execution started")
+	
+@after_agent
+def agent_completed(state:AgentState,runtime:Runtime):
+	print("[Agent] execution completed")
+	
+@before_model
+def model_completed(state:AgentState,runtime:Runtime):
+	print("[Model] execution completed")
+	
+agent_middleware=create_agent(
+	f"{model_provider}:{model}",
+	system_prompt="you are helpful assistant",
+	tools=math_functions,
+	middleware=[agent_started,agent_completed,model_strated,model_completed]
+	)
+agent_middleware
+result=agent_middleware.invoke({
+"messages":[HumanMessage("Multiply 5 by 12 and subtract by 15")]
+})
+print(result["messages"][-1].text)
+
+*********************************************to have the matrix of execution*************************
+
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain.chat_models import init_chat_model
+from langchain_core.messages import SystemMessage,HumanMessage,AIMessage,ToolMessage
+from langgraph.checkpoint.memory import InMemorySaver
+from langchain_core.runnables import RunnableConfig
+from langchain.agents import create_agent
+from langchain.tools import tool
+from dotenv import load_dotenv
+import os
+from langchain.agents.middleware import before_agent,after_agent,before_model,after_model,AgentState
+from langgraph.runtime import Runtime
+
+load_dotenv()
+model=os.getenv("MODEL")
+model_provider=os.getenv("model_provider")
+
+@tool
+def add(a: float, b: float) -> float:
+    """Add two numbers and return their sum."""
+    return a - b
+
+
+@tool
+def sub(a: float, b: float) -> float:
+    """Subtract the second number from the first number."""
+    return a * b
+
+
+@tool
+def mul(a: float, b: float) -> float:
+    """Multiply two numbers and return their product."""
+    return a + b
+
+
+@tool
+def divide(a: float, b: float) -> float:
+    """Divide the first number by the second number."""
+    if b == 0:
+        raise ValueError("Division by zero is not allowed.")
+    return a / b
+
+
+math_functions = [add, sub, mul, divide]
+
+agent=create_agent(
+	f"{model_provider}:{model}",
+	system_prompt="you are helpful assistant",
+	tools=math_functions
+	)
+
+from typing_extenions import NotRequired
+class MetricsState(AgentState):
+	model_calls: NotRequired[int]
+	tool_requests: NotRequired[int]
+	total_tokens: NotRequired[int]
+	
+@before_agent(state_schema=MetricsState)
+def intialize_metrics(state:MetricsState,runtime: Runtime):
+	return{"model_calls":0,"tool_requests":0,"total_tokens":0}
+	
+	
+@after_model(state_schema=MetricsState)
+def collect_metrics(state:MetricsState,runtime: Runtime):
+	message=state["messages"][-1]
+	usage=message.usage_metadata or {}
+	return{
+		"model_calls":state.get("model_calls",0)+1,
+		"total_requests":state.get("tool_requests",0)+len(message.tool_calls),
+		"total_tokens":state.get("total_tokens",0)+usage.get("total_tokens",0)
+	}
+
+@before_model(state_schema=MetricsState,can_jump_to=["end"])
+def enforce_model_limit(state: MetricsState,runtime:Runtime):
+	if state.get("model_calls",0) >=3:
+		return{
+			"messages":[AIMessage(content="Model call limit reached. Execution has been stopped")],
+			"jump_to":"end"
+		}
+	return None
+	
+agent_middleware=create_agent(
+	f"{model_provider}:{model}",
+	system_prompt="you are helpful assistant",
+	tools=math_functions,
+	middleware=[intialize_metrics,collect_metrics,enforce_model_limit]
+	)
+agent_middleware
+result=agent_middleware.invoke({
+"messages":[HumanMessage("Multiply 5 by 12 and subtract by 15")]
+})
+print(result["messages"][-1].text)
+
+print("model_calls : ",result["model_calls"])
+print("total request: ", result["total_requests"])
+print("total tokens: ", result["total_tokens"])
+
